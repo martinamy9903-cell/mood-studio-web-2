@@ -1,0 +1,544 @@
+/* =============================================================
+   Mood — Design Studio
+   Base stylesheet. Tailwind handles utilities; this file holds
+   design tokens, the 3D cube, the project marquees and the
+   component styles that utilities cannot express cleanly.
+   ============================================================= */
+
+:root {
+  --bg: #000000;
+  --surface: #1a1a1a;
+  --pink: #f197ac;
+  --hot: #ff4d8d;
+  --cream: #fff5b8;
+  --line: rgba(255, 255, 255, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* Force Inter everywhere, including form controls. */
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* Emphasised words kept italic but still Inter. */
+.is-emph {
+  font-style: italic;
+}
+
+section {
+  position: relative;
+  z-index: 1;
+}
+
+/* -------------------------------------------------------------
+   Stacking sections
+   Sections overlap gently: each panel keeps the same background
+   and pulls up slightly over the previous one with a softly
+   rounded top, so they read as lightly layered without any hard
+   seam. A single faint top line is the only cue.
+   ------------------------------------------------------------- */
+.stack > section {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  margin-top: -1.5rem;
+  padding-top: clamp(5.5rem, 11vh, 9rem);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.stack > section:first-child {
+  margin-top: 0;
+}
+
+/* Soft top glow. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 55% at 50% -8%, rgba(241, 151, 172, 0.1), transparent 60%);
+}
+
+/* Shared section rhythm. */
+.section {
+  padding-block: clamp(4.5rem, 10vh, 8rem);
+  padding-inline: 1.5rem;
+}
+
+/* -------------------------------------------------------------
+   Hero
+   ------------------------------------------------------------- */
+.hero {
+  min-height: 100svh;
+  padding-top: clamp(4rem, 9vh, 6rem);
+  padding-bottom: clamp(7rem, 14vh, 10rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4rem, 14vh, 12rem);
+}
+
+/* -------------------------------------------------------------
+   Photo cube
+   The cube is sized through a single custom property (--size).
+   Each face is translated by half the size on its own axis.
+   ------------------------------------------------------------- */
+.cube-stage {
+  --size: 270px;
+  width: var(--size);
+  height: var(--size);
+  perspective: 1300px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  flex: none;
+}
+.cube-stage:active {
+  cursor: grabbing;
+}
+
+@media (min-width: 768px) {
+  .cube-stage {
+    --size: 330px;
+  }
+}
+
+.cube {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cube__face {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  background: #000;
+  backface-visibility: hidden;
+}
+
+.cube__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  display: block;
+}
+
+.cube__face--front {
+  transform: translateZ(calc(var(--size) / 2));
+}
+.cube__face--back {
+  transform: rotateY(180deg) translateZ(calc(var(--size) / 2));
+}
+.cube__face--right {
+  transform: rotateY(90deg) translateZ(calc(var(--size) / 2));
+}
+.cube__face--left {
+  transform: rotateY(-90deg) translateZ(calc(var(--size) / 2));
+}
+.cube__face--top {
+  transform: rotateX(90deg) translateZ(calc(var(--size) / 2));
+}
+.cube__face--bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--size) / 2));
+}
+
+/* -------------------------------------------------------------
+   Navigation (floating, glass)
+   ------------------------------------------------------------- */
+.nav {
+  position: fixed;
+  bottom: clamp(1.25rem, 3vh, 1.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+
+.nav__pill {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.nav__pill--logo {
+  padding: 0.7rem 1.25rem;
+}
+.nav__pill--links {
+  padding: 0.7rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .nav__pill--links {
+    padding: 0.75rem 1.9rem;
+  }
+}
+.nav__pill--cta {
+  padding: 0.75rem 1.5rem;
+  background: var(--pink);
+  color: #000;
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(241, 151, 172, 0.35);
+}
+.nav__pill--cta:hover {
+  background: var(--cream);
+}
+
+.nav__link {
+  transition: opacity 0.2s;
+}
+
+/* -------------------------------------------------------------
+   Filter pills
+   ------------------------------------------------------------- */
+.pill {
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.pill.is-active {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+.pill:not(.is-active):hover {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+/* -------------------------------------------------------------
+   Project marquees
+   Rows scroll horizontally on a loop. Image height is driven
+   by the --row-h custom property, updated on scroll.
+   ------------------------------------------------------------- */
+.marquee {
+  max-width: 80rem;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.marquee__track {
+  display: flex;
+  gap: 1rem;
+  width: max-content;
+  animation: marquee-scroll 55s linear infinite;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__track img {
+  width: 230px;
+  height: var(--row-h, 260px);
+  object-fit: cover;
+  object-position: center;
+  border-radius: 14px;
+  flex: none;
+  display: block;
+  will-change: height;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* -------------------------------------------------------------
+   Services cards
+   ------------------------------------------------------------- */
+.service-card {
+  background: var(--surface);
+  border-radius: 28px;
+}
+
+.badge-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  flex: none;
+}
+
+.callout {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+}
+
+/* -------------------------------------------------------------
+   Pricing
+   ------------------------------------------------------------- */
+.price-card {
+  border-radius: 18px;
+}
+
+.price-btn {
+  border-radius: 14px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.price-btn:hover {
+  background: #e9e9e9;
+}
+
+.bullet {
+  font-size: 9px;
+  line-height: 1;
+  margin-top: 6px;
+  flex: none;
+}
+
+/* -------------------------------------------------------------
+   FAQ accordion
+   ------------------------------------------------------------- */
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+.faq-item__trigger {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: #fff;
+}
+.faq-item__icon {
+  transition: transform 0.3s ease;
+}
+.faq-item.is-open .faq-item__icon {
+  transform: rotate(45deg);
+}
+
+.faq-item__panel {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding-bottom: 0;
+  transition:
+    max-height 0.35s ease,
+    opacity 0.25s ease,
+    padding-bottom 0.35s ease;
+}
+.faq-item.is-open .faq-item__panel {
+  max-height: 260px;
+  opacity: 1;
+  padding-bottom: 1.5rem;
+}
+
+/* -------------------------------------------------------------
+   Contact form
+   ------------------------------------------------------------- */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.55rem 0;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+.field:focus {
+  border-color: var(--pink);
+}
+
+.submit {
+  background: var(--pink);
+  transition: background 0.2s;
+}
+.submit:hover {
+  background: var(--cream);
+}
+
+.arrow {
+  width: 20px;
+  height: 20px;
+}
+
+.link-out {
+  transition:
+    color 0.2s,
+    opacity 0.2s;
+}
+.link-out:hover {
+  color: var(--pink);
+}
+
+.form-note {
+  display: none;
+}
+.form-note.is-visible {
+  display: block;
+}
+
+/* -------------------------------------------------------------
+   Motion system
+   Reveal-on-scroll, hover micro-interactions and parallax. The
+   hidden state only applies under .anim (added by a small head
+   script when IntersectionObserver is supported), so the page
+   stays fully visible if scripting is off.
+   ------------------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --rv-dur: 0.8s;
+  --rv-stagger: 80ms;
+}
+
+.anim [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--rv-dur) var(--ease-out),
+    transform var(--rv-dur) var(--ease-out),
+    filter var(--rv-dur) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--rv-stagger));
+  will-change: opacity, transform;
+}
+.anim [data-reveal="up"] {
+  transform: translateY(28px);
+}
+.anim [data-reveal="up-lg"] {
+  transform: translateY(48px);
+}
+.anim [data-reveal="fade"] {
+  transform: none;
+}
+.anim [data-reveal="scale"] {
+  transform: scale(0.94);
+}
+.anim [data-reveal="blur"] {
+  transform: translateY(20px);
+  filter: blur(8px);
+}
+.anim [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Failsafe reveal if scripts stall. */
+.anim.reveal-all [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Parallax targets are moved through a CSS variable from script. */
+[data-parallax] {
+  transform: translate3d(0, var(--py, 0), 0);
+  will-change: transform;
+}
+
+/* Hover micro-interactions (only where a real pointer exists). */
+@media (hover: hover) {
+  .hov-btn {
+    transition:
+      transform 0.3s var(--ease-out),
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .hov-btn:hover {
+    transform: translateY(-2px);
+  }
+  .hov-card {
+    transition:
+      transform 0.45s var(--ease-out),
+      box-shadow 0.45s var(--ease-out);
+  }
+  .hov-card:hover {
+    transform: translateY(-6px);
+  }
+  .hov-zoom {
+    overflow: hidden;
+  }
+  .hov-zoom img {
+    transition: transform 0.6s var(--ease-out);
+  }
+  .hov-zoom:hover img {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  [data-parallax] {
+    transform: none !important;
+  }
+}
+
+/* -------------------------------------------------------------
+   Accessibility
+   ------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mood &mdash; Design Studio</title>
+
+    <!-- Critical styles for the loading screen. Inlined so it shows
+       immediately, before any external stylesheet or font loads. -->
+    <style>
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        font-family: "Inter", system-ui, sans-serif;
+        transition: opacity 0.5s ease;
+      }
+      #loader.is-done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loader .loader-word {
+        font-size: clamp(2.25rem, 9vw, 3.75rem);
+        font-weight: 700;
+        font-style: italic;
+        letter-spacing: -0.02em;
+        color: #f197ac;
+        line-height: 1;
+      }
+      #loader .loader-track {
+        width: min(220px, 56vw);
+        height: 3px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+      #loader .loader-bar {
+        width: 0;
+        height: 100%;
+        border-radius: 99px;
+        background: #f197ac;
+        transition: width 0.25s ease;
+      }
+      #loader .loader-sub {
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+      }
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+            colors: { mood: { pink: "#f197ac", hot: "#ff4d8d", cream: "#fff5b8" } },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script>
+      // Enable scroll motion only when it can be observed.
+      if ("IntersectionObserver" in window) {
+        document.documentElement.classList.add("anim");
+        // Failsafe: never leave content hidden if scripts stall.
+        setTimeout(function () {
+          document.documentElement.classList.add("reveal-all");
+        }, 7000);
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Loading screen (covers the page until assets are ready) -->
+    <div id="loader" role="status" aria-label="Loading">
+      <span class="loader-word">Mood</span>
+      <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+      <span class="loader-sub">Loading</span>
+    </div>
+    <script>
+      (function () {
+        var loader = document.getElementById("loader");
+        var bar = document.getElementById("loader-bar");
+        if (!loader || !bar) return;
+
+        var MIN_VISIBLE = 1600; // keep the screen up at least this long
+        var HARD_CAP = 6000; // never stay longer than this
+        var start = Date.now();
+        var done = false;
+
+        // Animate the bar towards 95% while we wait.
+        var progress = 0;
+        var anim = setInterval(function () {
+          progress = Math.min(95, progress + Math.random() * 11);
+          bar.style.width = progress + "%";
+        }, 130);
+
+        function finish() {
+          if (done) return;
+          done = true;
+          clearInterval(anim);
+          bar.style.width = "100%";
+          loader.classList.add("is-done");
+          document.documentElement.classList.add("loaded");
+          window.dispatchEvent(new Event("mood:loaded"));
+          setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+          }, 550);
+        }
+
+        function whenReady() {
+          var elapsed = Date.now() - start;
+          setTimeout(finish, Math.max(0, MIN_VISIBLE - elapsed));
+        }
+
+        if (document.readyState === "complete") whenReady();
+        else window.addEventListener("load", whenReady);
+
+        // Safety net: hide even if some asset never loads (e.g. offline).
+        setTimeout(finish, HARD_CAP);
+      })();
+    </script>
+
+    <!-- Hero -->
+    <section id="top" class="hero px-6">
+      <h1
+        data-reveal="blur"
+        class="max-w-[860px] text-center text-[clamp(1.5rem,4.2vw,3rem)] leading-[1.3] font-medium tracking-[-0.02em] px-2"
+      >
+        We are <span class="is-emph">Mood</span>, a <span class="is-emph">design studio</span> made up of two
+        friends with endless skills and ideas.
+      </h1>
+      <div
+        id="cube-stage"
+        data-reveal="scale"
+        style="--i: 1"
+        class="cube-stage"
+        aria-label="Interactive portfolio cube — drag to rotate"
+      >
+        <div id="cube" class="cube"></div>
+      </div>
+    </section>
+
+    <!-- Floating navigation -->
+    <nav class="nav flex items-center gap-3 sm:gap-6 lg:gap-[35px] px-2" aria-label="Primary">
+      <a
+        href="#top"
+        class="nav__pill nav__pill--logo rounded-full hidden sm:inline-flex items-center shrink-0"
+        aria-label="Home"
+      >
+        <img src="assets/img/wordmark.png" alt="Mood" class="h-4" />
+      </a>
+      <div
+        class="nav__pill nav__pill--links rounded-full inline-flex items-center gap-5 sm:gap-12 shrink-0 text-[14px] sm:text-base"
+      >
+        <a
+          href="#work"
+          class="nav__link font-medium opacity-55 hover:opacity-100 transition-opacity whitespace-nowrap"
+          >Work</a
+        >
+        <a
+          href="#services"
+          class="nav__link font-medium opacity-55 hover:opacity-100 transition-opacity whitespace-nowrap"
+          >Services</a
+        >
+        <a
+          href="#pricing"
+          class="nav__link font-medium opacity-55 hover:opacity-100 transition-opacity whitespace-nowrap"
+          >Pricing</a
+        >
+        <a
+          href="#contact"
+          class="nav__link font-medium opacity-55 hover:opacity-100 transition-opacity whitespace-nowrap sm:hidden"
+          >Start</a
+        >
+      </div>
+      <a
+        href="#contact"
+        class="nav__pill nav__pill--cta rounded-full hidden sm:inline-flex items-center nav__link font-medium shrink-0"
+        >Get Started</a
+      >
+    </nav>
+
+    <div class="stack">
+      <!-- Work -->
+      <section id="work" class="section">
+        <h2 data-reveal="up" class="text-center text-[clamp(1.25rem,2.5vw,1.5rem)] font-medium mb-12">
+          Projects
+        </h2>
+        <div id="projects"></div>
+      </section>
+
+      <template id="project-template">
+        <article class="mb-20 lg:mb-28">
+          <div
+            class="max-w-7xl mx-auto flex flex-wrap gap-3 mb-12"
+            data-tags
+            data-reveal="up"
+            style="--i: 0"
+          ></div>
+          <div class="max-w-7xl mx-auto grid lg:grid-cols-3 gap-8 lg:gap-12 mb-12">
+            <h3
+              class="text-[clamp(1.35rem,2.5vw,2.15rem)] font-semibold leading-[1.25] tracking-[-0.02em]"
+              data-title
+              data-reveal="up"
+              style="--i: 1"
+            ></h3>
+            <div class="contents" data-body>
+              <p data-reveal="up" style="--i: 2" class="text-white/65 text-[15px] leading-relaxed"></p>
+              <p data-reveal="up" style="--i: 3" class="text-white/65 text-[15px] leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="marquee" data-reveal="fade">
+            <div class="marquee__track" data-track></div>
+          </div>
+        </article>
+      </template>
+
+      <!-- Services -->
+      <section id="services" class="section">
+        <p data-reveal="fade" class="text-center text-[15px] text-white/55 mb-5">Services</p>
+        <h2
+          data-reveal="up"
+          style="--i: 1"
+          class="text-center text-[clamp(1.75rem,4.5vw,3rem)] font-medium max-w-[900px] mx-auto mb-14 lg:mb-16 leading-[1.2] tracking-[-0.02em]"
+        >
+          We do <span class="is-emph">everything</span> you need<br class="hidden sm:block" />
+          to make your brand bloom.
+        </h2>
+
+        <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
+          <div
+            data-reveal="up"
+            style="--i: 0"
+            class="service-card hov-card p-8 sm:p-10 flex flex-col min-h-[520px] sm:min-h-[560px]"
+          >
+            <div class="h-40 sm:h-44 flex items-center justify-center mb-7">
+              <img src="assets/img/lettuce.png" alt="" class="max-h-full w-auto" />
+            </div>
+            <h3 class="text-[clamp(2rem,4vw,3rem)] font-bold leading-none mb-3">Branding</h3>
+            <p class="text-white text-[clamp(1rem,1.5vw,1.2rem)] leading-snug">
+              Logos are just the tip<br />of the iceberg.
+            </p>
+            <div class="mt-auto">
+              <div class="border-t border-white/25 mt-8 mb-7"></div>
+              <p class="text-[11px] font-bold is-emph tracking-wider mb-4">WE DO:</p>
+              <div class="grid grid-rows-3 grid-flow-col gap-x-10 gap-y-2.5 text-[14px] text-white/85">
+                <span class="flex items-center gap-2.5"><span class="badge-num">1</span>Brand Identity</span>
+                <span class="flex items-center gap-2.5"><span class="badge-num">2</span>Logo Design</span>
+                <span class="flex items-center gap-2.5"><span class="badge-num">3</span>Brand Book</span>
+                <span class="flex items-center gap-2.5"
+                  ><span class="badge-num">4</span>2D/3D Illustration</span
+                >
+                <span class="flex items-center gap-2.5"><span class="badge-num">5</span>Packaging</span>
+                <span class="flex items-center gap-2.5"
+                  ><span class="badge-num">6</span>Naming &amp; Copy</span
+                >
+              </div>
+            </div>
+          </div>
+          <div
+            data-reveal="up"
+            style="--i: 1"
+            class="service-card hov-card p-8 sm:p-10 flex flex-col min-h-[520px] sm:min-h-[560px]"
+          >
+            <div class="h-40 sm:h-44 flex items-center justify-center mb-7">
+              <img src="assets/img/cursor.png" alt="" class="max-h-full w-auto" />
+            </div>
+            <h3 class="text-[clamp(2rem,4vw,3rem)] font-bold leading-none mb-3">Digital</h3>
+            <p class="text-white text-[clamp(1rem,1.5vw,1.2rem)] leading-snug">
+              Clear structure,<br />strong visuals, no fluff.
+            </p>
+            <div class="mt-auto">
+              <div class="border-t border-white/25 mt-8 mb-7"></div>
+              <p class="text-[11px] font-bold is-emph tracking-wider mb-4">WE DO:</p>
+              <div class="grid grid-rows-3 grid-flow-col gap-x-10 gap-y-2.5 text-[14px] text-white/85">
+                <span class="flex items-center gap-2.5"><span class="badge-num">1</span>Web Design</span>
+                <span class="flex items-center gap-2.5"><span class="badge-num">2</span>Landing Pages</span>
+                <span class="flex items-center gap-2.5"><span class="badge-num">3</span>No-Code Dev</span>
+                <span class="flex items-center gap-2.5"><span class="badge-num">4</span>3D &amp; VFX</span>
+                <span class="flex items-center gap-2.5"><span class="badge-num">5</span>Motion</span>
+                <span class="flex items-center gap-2.5"
+                  ><span class="badge-num">6</span>Social Media Content</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p
+          data-reveal="up"
+          class="text-center text-white/60 text-[clamp(1rem,2.5vw,1.4rem)] font-semibold mt-14 lg:mt-16 mb-8"
+        >
+          &#10112; Too many options? &nbsp;&nbsp; &#10113; No idea what to pick?
+        </p>
+
+        <div class="max-w-5xl mx-auto">
+          <div class="relative">
+            <div
+              data-reveal="scale"
+              class="callout relative px-6 py-12 sm:py-16 flex items-center justify-center overflow-visible"
+            >
+              <img
+                src="assets/img/phone.png"
+                alt=""
+                data-parallax="0.08"
+                class="absolute left-3 sm:left-10 bottom-2 sm:bottom-4 w-16 sm:w-28"
+              />
+              <img src="assets/img/callus.png" alt="Call us" class="w-[68%] max-w-[440px]" />
+              <img
+                src="assets/img/free.png"
+                alt="It's free"
+                class="absolute -top-6 right-2 sm:right-6 w-24 sm:w-36 rotate-[-8deg]"
+              />
+            </div>
+            <div class="flex justify-end mt-5">
+              <a
+                href="#contact"
+                class="hov-btn inline-flex items-center justify-center bg-mood-pink text-black font-semibold rounded-full px-8 py-3.5 text-[15px] hover:bg-mood-cream transition-colors"
+                >Book an Intro Call</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section id="pricing" class="section">
+        <h2 class="text-center text-[clamp(1.25rem,2.5vw,1.5rem)] font-medium mb-12 lg:mb-16">Pricing</h2>
+        <div class="max-w-7xl mx-auto grid sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+          <div class="flex flex-col">
+            <div class="price-card bg-white text-black p-7 flex flex-col min-h-[360px]">
+              <h3 class="text-[28px] font-bold leading-tight">Sprint</h3>
+              <p class="text-[16px] mt-1 pb-4 mb-6 border-b border-black/15">
+                &#128293; When your ass is on fire!
+              </p>
+              <ul class="space-y-4 text-[16px]">
+                <li class="flex gap-2.5">
+                  <span class="bullet text-mood-pink">&#9679;</span
+                  ><span class="font-medium"
+                    >Base Identity<span class="block font-normal text-black/45 text-[13px] leading-snug mt-1"
+                      >Logo, Typography, Color Palette, Graphic Elements</span
+                    ></span
+                  >
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-mood-pink">&#9679;</span
+                  ><span class="font-medium">One Revision</span>
+                </li>
+              </ul>
+              <p class="text-[clamp(2.6rem,4.5vw,3.25rem)] font-bold leading-none mt-auto pt-8">999&euro;</p>
+            </div>
+            <a
+              href="#contact"
+              class="price-btn mt-4 block text-center bg-white text-black py-3.5 text-[16px] font-medium"
+              >Get This Package</a
+            >
+          </div>
+
+          <div class="flex flex-col">
+            <div class="price-card bg-white text-black p-7 flex flex-col min-h-[360px]">
+              <h3 class="text-[28px] font-bold leading-tight">Start-Up</h3>
+              <p class="text-[16px] mt-1 pb-4 mb-6 border-b border-black/15">
+                &#128013; Start smart &mdash; go far.
+              </p>
+              <ul class="space-y-4 text-[16px]">
+                <li class="flex gap-2.5">
+                  <span class="bullet text-mood-pink">&#9679;</span
+                  ><span class="font-medium"
+                    >Base Identity<span class="block font-normal text-black/45 text-[13px] leading-snug mt-1"
+                      >Logo, Typography, Color Palette, Graphic Elements</span
+                    ></span
+                  >
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-mood-pink">&#9679;</span
+                  ><span class="font-medium">Landing Page</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-mood-pink">&#9679;</span
+                  ><span class="font-medium">No-Code Development</span>
+                </li>
+              </ul>
+              <p class="text-[clamp(2.6rem,4.5vw,3.25rem)] font-bold leading-none mt-auto pt-8">2000&euro;</p>
+            </div>
+            <div class="mt-5">
+              <p class="font-medium text-[15px]">Individually priced:</p>
+              <p class="text-white text-[15px] mt-1.5 leading-relaxed">
+                + Social Media Content<br />+ 3D Visuals
+              </p>
+            </div>
+            <a
+              href="#contact"
+              class="price-btn mt-5 block text-center bg-white text-black py-3.5 text-[16px] font-medium"
+              >Get This Package</a
+            >
+          </div>
+
+          <div class="flex flex-col">
+            <div class="price-card bg-white text-black p-7 flex flex-col min-h-[360px]">
+              <h3 class="text-[28px] font-bold leading-tight">The Identity</h3>
+              <p class="text-[16px] mt-1 pb-4 mb-6 border-b border-black/15">
+                &#129385; All you (actually) need.
+              </p>
+              <ul class="space-y-4 text-[16px]">
+                <li class="flex gap-2.5">
+                  <span class="bullet text-mood-pink">&#9679;</span
+                  ><span class="font-medium"
+                    >Full Brand Identity<span
+                      class="block font-normal text-black/45 text-[13px] leading-snug mt-1"
+                      >Base Identity + Extra Mockups, Advanced Guidelines</span
+                    ></span
+                  >
+                </li>
+              </ul>
+              <p class="text-[clamp(2.6rem,4.5vw,3.25rem)] font-bold leading-none mt-auto pt-8">3000&euro;</p>
+            </div>
+            <div class="mt-5">
+              <p class="font-medium text-[15px]">Individually priced:</p>
+              <p class="text-white text-[15px] mt-1.5 leading-relaxed">
+                + Landing Page<br />+ No-Code Development<br />+ Social Media Content<br />+ 3D Visuals<br />+
+                Motion Design
+              </p>
+            </div>
+            <a
+              href="#contact"
+              class="price-btn mt-5 block text-center bg-white text-black py-3.5 text-[16px] font-medium"
+              >Get This Package</a
+            >
+          </div>
+
+          <div class="flex flex-col">
+            <div class="price-card bg-mood-pink text-black p-7 flex flex-col flex-1 min-h-[360px]">
+              <h3 class="text-[28px] font-bold leading-tight">Bombastic</h3>
+              <p class="text-[16px] mt-1 pb-4 mb-6 border-b border-black/20">Get it all! &#129322;</p>
+              <ul class="space-y-3 text-[16px]">
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span
+                  ><span class="font-medium"
+                    >Full Brand Identity<span
+                      class="block font-normal text-black/55 text-[13px] leading-snug mt-1"
+                      >Base Identity + Extra Mockups</span
+                    ></span
+                  >
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span
+                  ><span class="font-medium">Full Brandbook</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span
+                  ><span class="font-medium">Multipage Website</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span
+                  ><span class="font-medium">Custom Development</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span
+                  ><span class="font-medium">Social Media Content</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span><span class="font-medium">Motion Design</span>
+                </li>
+                <li class="flex gap-2.5">
+                  <span class="bullet text-white">&#9679;</span><span class="font-medium">3D Visuals</span>
+                </li>
+              </ul>
+              <p class="text-[clamp(2.6rem,4.5vw,3.25rem)] font-bold leading-none mt-auto pt-10">
+                + 6000&euro;
+              </p>
+            </div>
+            <a
+              href="#contact"
+              class="price-btn mt-4 block text-center bg-white text-black py-3.5 text-[16px] font-medium"
+              >Get This Package</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section max-w-3xl mx-auto">
+        <h2 class="text-center text-[clamp(1.25rem,2.5vw,1.5rem)] font-medium mb-10 lg:mb-12">FAQ</h2>
+        <div>
+          <div class="faq-item is-open">
+            <button
+              type="button"
+              class="faq-item__trigger w-full flex justify-between items-start py-6 text-left font-semibold text-[clamp(1rem,2.5vw,1.125rem)] gap-4"
+            >
+              How do we get started?<span class="faq-item__icon text-2xl font-light shrink-0 leading-none"
+                >+</span
+              >
+            </button>
+            <div class="faq-item__panel text-white/65 text-[15px] leading-relaxed">
+              Pick a package &mdash; and we'll send you a quick form to fill out. It helps us build a clear
+              brief. Then we hop on a call to talk through the details and get started.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-item__trigger w-full flex justify-between items-start py-6 text-left font-semibold text-[clamp(1rem,2.5vw,1.125rem)] gap-4"
+            >
+              I'm not sure what I need. Can we chat first?<span
+                class="faq-item__icon text-2xl font-light shrink-0 leading-none"
+                >+</span
+              >
+            </button>
+            <div class="faq-item__panel text-white/65 text-[15px] leading-relaxed">
+              Of course. We'd love to hear about your project and share ideas on how to make it shine.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-item__trigger w-full flex justify-between items-start py-6 text-left font-semibold text-[clamp(1rem,2.5vw,1.125rem)] gap-4"
+            >
+              What are your payment terms?<span
+                class="faq-item__icon text-2xl font-light shrink-0 leading-none"
+                >+</span
+              >
+            </button>
+            <div class="faq-item__panel text-white/65 text-[15px] leading-relaxed">
+              We ask for 50% up front. The rest &mdash; only after you approve the final result.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-item__trigger w-full flex justify-between items-start py-6 text-left font-semibold text-[clamp(1rem,2.5vw,1.125rem)] gap-4"
+            >
+              What about revisions?<span class="faq-item__icon text-2xl font-light shrink-0 leading-none"
+                >+</span
+              >
+            </button>
+            <div class="faq-item__panel text-white/65 text-[15px] leading-relaxed">
+              We include two free revisions at each stage (except for the Sprint package) &mdash; your
+              satisfaction is built into the plan.
+            </div>
+          </div>
+          <div class="faq-item" style="border-bottom: 0">
+            <button
+              type="button"
+              class="faq-item__trigger w-full flex justify-between items-start py-6 text-left font-semibold text-[clamp(1rem,2.5vw,1.125rem)] gap-4"
+            >
+              Can I upgrade my package later?<span
+                class="faq-item__icon text-2xl font-light shrink-0 leading-none"
+                >+</span
+              >
+            </button>
+            <div class="faq-item__panel text-white/65 text-[15px] leading-relaxed">
+              Absolutely. You can upgrade anytime &mdash; we'll adjust the scope and pricing accordingly.
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center mt-14">
+          <img src="assets/img/pony.png" alt="" data-parallax="0.1" class="w-32" />
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="section pb-44 lg:pb-48">
+        <h2
+          class="text-center text-[clamp(1.5rem,4.5vw,3rem)] font-medium max-w-4xl mx-auto mb-4 leading-[1.2] tracking-[-0.02em] px-2"
+        >
+          So, let's make some gooooood stuff together. Because why not?
+        </h2>
+        <p class="text-center text-white/55 mb-12 text-[15px]">
+          Fill out the form below and we'll get back to you soon!
+        </p>
+        <form id="contact-form" class="max-w-[420px] mx-auto space-y-9 mb-6 px-2">
+          <div>
+            <label class="block text-sm mb-2" for="f-name">Name</label
+            ><input
+              id="f-name"
+              type="text"
+              name="name"
+              placeholder="Name and surname"
+              class="field"
+              required
+              autocomplete="name"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-2" for="f-email">Email</label
+            ><input
+              id="f-email"
+              type="email"
+              name="email"
+              placeholder="your@email.com"
+              class="field"
+              required
+              autocomplete="email"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-2" for="f-msg">Messenger contact</label
+            ><input
+              id="f-msg"
+              type="text"
+              name="messenger"
+              placeholder="Your whatsapp/telegram contact"
+              class="field"
+              autocomplete="tel"
+            />
+          </div>
+          <button
+            type="submit"
+            class="submit w-full rounded-full py-4 font-semibold text-black flex items-center justify-center gap-2 text-[15px]"
+          >
+            Submit<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 17L17 7M17 7H7M17 7V17" />
+            </svg>
+          </button>
+        </form>
+        <p id="form-note" class="form-note text-center text-mood-pink text-sm mb-16">
+          Thanks! This is a demo form, so nothing was actually sent.
+        </p>
+        <p class="text-center text-sm text-white/45 mb-8">Connect with us</p>
+        <div
+          class="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-6 sm:gap-12 lg:gap-20 font-medium mb-16 px-4"
+        >
+          <a href="#" class="link-out inline-flex items-center gap-2"
+            >Whatsapp<svg
+              class="arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M7 17L17 7M17 7H7M17 7V17" /></svg
+          ></a>
+          <a href="#" class="link-out inline-flex items-center gap-2"
+            >Email<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 17L17 7M17 7H7M17 7V17" /></svg
+          ></a>
+          <a href="#" class="link-out inline-flex items-center gap-2"
+            >Instagram<svg
+              class="arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M7 17L17 7M17 7H7M17 7V17" /></svg
+          ></a>
+        </div>
+        <hr class="border-white/10 max-w-4xl mx-auto mb-8" />
+        <p class="text-center text-white/35 text-sm">Mood Studio 2026 &copy;</p>
+      </section>
+    </div>
+    <script src="js/app.js"></script>
+    <script src="js/motion.js"></script>
+  </body>
+</html>
